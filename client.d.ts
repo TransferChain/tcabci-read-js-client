@@ -29,6 +29,7 @@ export interface TxQuery {
   signedData?: Readonly<Record<string, string>>
   typ?: TXType
   types?: readonly TXType[] | null
+  withoutTypes?: readonly TXType[] | null
   chainName?: string | null
   chainVersion?: string | null
 }
