@@ -799,6 +799,67 @@ test('high-level transaction collections are frozen and input payloads stay muta
   )
 })
 
+test('TxSearch and TxSummary send without_types only for a non-empty list', async () => {
+  const decoder = new TextDecoder(),
+    bodies = [],
+    withoutTypes = ['passwd_data', 'multi_passwd']
+
+  await withFetch(
+    async (url, req) => {
+      bodies.push(decoder.decode(req.body))
+
+      // TxSummary reads an object, TxSearch iterates an array.
+      if (String(url).includes('summary')) {
+        return json({ data: { first_transaction: null }, total_count: 0 })
+      }
+
+      return json({ data: [], total_count: 0 })
+    },
+    async () => {
+      const client = new Client()
+
+      for (const call of [
+        (extra) =>
+          client.TxSearch({
+            recipientAddrs: ['a'],
+            types: ['message'],
+            ...extra
+          }),
+        (extra) =>
+          client.TxSummary({
+            recipientAddrs: ['a'],
+            types: ['message'],
+            ...extra
+          })
+      ]) {
+        bodies.length = 0
+
+        await call({})
+        await call({ withoutTypes: undefined })
+        await call({ withoutTypes: null })
+        await call({ withoutTypes: [] })
+        await call({ withoutTypes })
+
+        const [omitted, undef, nil, empty, filled] = bodies
+
+        // Old callers must keep a byte-identical request body.
+        assert.equal(undef, omitted)
+        assert.equal(nil, omitted)
+        assert.equal(empty, omitted)
+        assert.equal(Object.hasOwn(JSON.parse(omitted), 'without_types'), false)
+
+        const sent = JSON.parse(filled),
+          expected = JSON.parse(omitted)
+
+        assert.deepEqual(sent.without_types, withoutTypes)
+        delete sent.without_types
+        assert.deepEqual(sent, expected)
+        assert.deepEqual(sent.types, ['message'])
+      }
+    }
+  )
+})
+
 test('SendThrow preserves error identity and completes finally buffer cleanup', () => {
   const expected = new FetchError('synthetic').setStatus(503),
     owned = new Uint8Array([1, 2, 3])

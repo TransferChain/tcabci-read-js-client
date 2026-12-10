@@ -37,6 +37,27 @@ client.TxSearch(
   { recipientAddrs: ['addr'], height: 1, heightOperator: '>' },
   req
 )
+client.TxSearch(
+  {
+    recipientAddrs: ['addr'],
+    height: 1,
+    heightOperator: '>',
+    withoutTypes: ['passwd_data', 'fs_pvirt']
+  },
+  req
+)
+client.TxSummary(
+  { recipientAddrs: ['addr'], withoutTypes: ['multi_passwd'] },
+  req
+)
+client.TxSearch(
+  {
+    recipientAddrs: ['addr'],
+    // @ts-expect-error wrong transaction type
+    withoutTypes: ['invalid-type']
+  },
+  req
+)
 client.Subscribe(['address'], { address: 'signature' }, ['message'])
 // @ts-expect-error immutable list
 client.SubscribeAddresses.push('bad')

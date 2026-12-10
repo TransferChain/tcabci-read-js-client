@@ -484,7 +484,7 @@ export default class TCaBCIClient {
 
   /**
    * Read transaction data with cancellation and a total request deadline.
-   * @param {import('./client.js').TxQuery} query
+   * @param {import('./client.js').TxQuery} query Optional `withoutTypes` excludes those transaction types on the server; an empty or missing list sends nothing.
    * @param {import('./types.js').RequestOptions} [requestOptions={}]
    * @returns {Promise<Readonly<Awaited<ReturnType<import('./client.js').default['TxSummary']>>>>} Frozen result; nested snapshots are readonly.
    */
@@ -495,6 +495,7 @@ export default class TCaBCIClient {
       signedData,
       typ,
       types = null,
+      withoutTypes = null,
       chainName = null,
       chainVersion = null
     },
@@ -510,6 +511,11 @@ export default class TCaBCIClient {
 
     if (signedData) signedData = validateSignedData(signedData)
 
+    // The field is sent only for a non-empty list, so a request without it
+    // stays byte-for-byte identical to the one older callers produced.
+    const hasWithoutTypes =
+      Array.isArray(withoutTypes) && withoutTypes.length > 0
+
     return this._request(
       '/v1/tx_summary',
       {
@@ -520,7 +526,8 @@ export default class TCaBCIClient {
           recipient_addrs: recipientAddrs,
           sender_addrs: senderAddrs,
           signed_addrs: signedData,
-          ...(types ? { types: types } : { typ: typ })
+          ...(types ? { types: types } : { typ: typ }),
+          ...(hasWithoutTypes ? { without_types: withoutTypes } : {})
         })
       },
       requestOptions
@@ -563,7 +570,7 @@ export default class TCaBCIClient {
 
   /**
    * Read transaction data with cancellation and a total request deadline.
-   * @param {import('./client.js').TxSearchQuery} query
+   * @param {import('./client.js').TxSearchQuery} query Optional `withoutTypes` excludes those transaction types on the server; an empty or missing list sends nothing.
    * @param {import('./types.js').RequestOptions} [requestOptions={}]
    * @returns {Promise<Readonly<Awaited<ReturnType<import('./client.js').default['TxSearch']>>>>} Frozen result; nested snapshots are readonly.
    */
@@ -579,6 +586,7 @@ export default class TCaBCIClient {
       hashes,
       typ,
       types,
+      withoutTypes,
       limit,
       offset,
       orderField,
@@ -593,6 +601,11 @@ export default class TCaBCIClient {
     if (senderAddrs) senderAddrs = validateAddresses(senderAddrs)
 
     if (signedData) signedData = validateSignedData(signedData)
+
+    // The field is sent only for a non-empty list, so a request without it
+    // stays byte-for-byte identical to the one older callers produced.
+    const hasWithoutTypes =
+      Array.isArray(withoutTypes) && withoutTypes.length > 0
 
     return this._request(
       '/v1/tx_search/p',
@@ -612,7 +625,8 @@ export default class TCaBCIClient {
           ...(offset ? { offset: offset } : {}),
           ...(orderField ? { order_field: orderField } : {}),
           ...(orderBy ? { order_by: orderBy } : {}),
-          ...(types ? { types: types } : typ ? { typ: typ } : {})
+          ...(types ? { types: types } : typ ? { typ: typ } : {}),
+          ...(hasWithoutTypes ? { without_types: withoutTypes } : {})
         })
       },
       requestOptions
