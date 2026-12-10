@@ -808,7 +808,12 @@ test('TxSearch and TxSummary send without_types only for a non-empty list', asyn
     async (url, req) => {
       bodies.push(decoder.decode(req.body))
 
-      return json({ data: { first_transaction: null }, total_count: 0 })
+      // TxSummary reads an object, TxSearch iterates an array.
+      if (String(url).includes('summary')) {
+        return json({ data: { first_transaction: null }, total_count: 0 })
+      }
+
+      return json({ data: [], total_count: 0 })
     },
     async () => {
       const client = new Client()
