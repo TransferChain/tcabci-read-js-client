@@ -50,9 +50,12 @@ client.TxSummary(
   { recipientAddrs: ['addr'], withoutTypes: ['multi_passwd'] },
   req
 )
-// @ts-expect-error wrong transaction type
 client.TxSearch(
-  { recipientAddrs: ['addr'], withoutTypes: ['invalid-type'] },
+  {
+    recipientAddrs: ['addr'],
+    // @ts-expect-error wrong transaction type
+    withoutTypes: ['invalid-type']
+  },
   req
 )
 client.Subscribe(['address'], { address: 'signature' }, ['message'])
