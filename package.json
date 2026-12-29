@@ -1,6 +1,6 @@
 {
   "name": "@tchain/tcabci-read-js-client",
-  "version": "2.8.7",
+  "version": "2.8.8",
   "description": "TransferChain Fastest Read Network WebSocket Client",
   "homepage": "https://github.com/TransferChain/tcabci-read-js-client#readme",
   "bugs": {
@@ -51,10 +51,10 @@
   },
   "devDependencies": {
     "@types/chai": "^5.2.3",
-    "chai": "^6.2.2",
-    "mocha": "^11.8.0",
+    "chai": "^6.3.0",
+    "mocha": "^11.8.2",
     "oxfmt": "^0.63.0",
-    "oxlint": "^1.84.0",
+    "oxlint": "^1.100.0",
     "typescript": "^5.9.3",
     "unit.js": "^2.1.1",
     "ws": "^8.21.3"
